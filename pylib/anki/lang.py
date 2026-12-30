@@ -242,6 +242,29 @@ def is_rtl(lang: str) -> bool:
     return lang in ("he", "ar", "fa", "ug", "yi")
 
 
+# Persian interface: convert ASCII digits to Persian digits. Digits
+# adjacent to letters or colons are left alone, so examples like `1m`,
+# `flag:1` or `Ctrl+D` keep working.
+_persian_digits = "۰۱۲۳۴۵۶۷۸۹"
+
+
+def localize_digits(text: str) -> str:
+    """Convert ASCII digits in text to Persian digits when Persian is active."""
+
+    if not current_lang.startswith("fa"):
+        return text
+
+    def convert(match: re.Match[str]) -> str:
+        start, end = match.span()
+        before = text[start - 1] if start else ""
+        after = text[end] if end < len(text) else ""
+        if before.isalpha() or before == ":" or after.isalpha() or after == ":":
+            return match.group(0)
+        return "".join(_persian_digits[int(c)] for c in match.group(0))
+
+    return re.sub(r"\d+", convert, text)
+
+
 # strip off unicode isolation markers from a translated string
 # for testing purposes
 def without_unicode_isolation(string: str) -> str:

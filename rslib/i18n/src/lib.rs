@@ -23,6 +23,34 @@ pub use fluent::fluent_args as tr_args;
 
 pub use crate::generated::All;
 
+// The most recently configured interface language. Used by display code
+// (e.g. date formatting) that does not have direct access to a
+// Translations instance.
+static CURRENT_LANG: Mutex<Option<String>> = Mutex::new(None);
+
+/// Return the current interface language, e.g. "fa" or "en-US".
+pub fn current_lang() -> String {
+    CURRENT_LANG
+        .lock()
+        .ok()
+        .and_then(|guard| guard.clone())
+        .unwrap_or_else(|| "en".to_string())
+}
+
+fn remember_current_lang(langs: &[String]) {
+    if let Some(first) = langs.first() {
+        if let Ok(mut guard) = CURRENT_LANG.lock() {
+            *guard = Some(first.to_owned());
+        }
+    }
+}
+
+/// True when the current interface language is Persian, in which case
+/// dates should be rendered with the Jalali calendar and Persian digits.
+pub fn lang_is_persian() -> bool {
+    current_lang().starts_with("fa")
+}
+
 pub trait Number: Into<FluentNumber> {
     fn round(self) -> Self;
 }
@@ -269,6 +297,14 @@ impl<P: Translations> I18n<P> {
             }
         }
 
+        // remember the requested language for non-i18n display code
+        remember_current_lang(
+            &input_langs
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>(),
+        );
+
         let mut output_langs = vec![];
         for lang in input_langs {
             // if the language is bundled in the binary
@@ -371,13 +407,47 @@ struct I18nInner {
 // Simple number formatting implementation
 
 fn set_bundle_formatter_for_langs<T>(bundle: &mut FluentBundle<T>, langs: &[LanguageIdentifier]) {
-    let formatter = if want_comma_as_decimal_separator(langs) {
-        format_decimal_with_comma
-    } else {
-        format_decimal_with_period
+    let persian = langs
+        .first()
+        .is_some_and(|lang| lang.language.as_str() == "fa");
+    let formatter = match (persian, want_comma_as_decimal_separator(langs)) {
+        (true, true) => format_decimal_persian_comma,
+        (true, false) => format_decimal_persian_period,
+        (false, true) => format_decimal_with_comma,
+        (false, false) => format_decimal_with_period,
     };
 
     bundle.set_formatter(Some(formatter));
+}
+
+/// The Persian names for 0-9. Used by the Persian number formatters so
+/// that numbers embedded in translations are shown with Persian digits.
+const PERSIAN_DIGITS: [char; 10] = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+fn to_persian_digits(s: &str) -> String {
+    s.chars()
+        .map(|c| {
+            if let Some(digit) = c.to_digit(10) {
+                PERSIAN_DIGITS[digit as usize]
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
+fn format_decimal_persian_comma(
+    val: &FluentValue,
+    intl: &intl_memoizer::concurrent::IntlLangMemoizer,
+) -> Option<String> {
+    format_decimal_with_comma(val, intl).map(|s| to_persian_digits(&s))
+}
+
+fn format_decimal_persian_period(
+    val: &FluentValue,
+    intl: &intl_memoizer::concurrent::IntlLangMemoizer,
+) -> Option<String> {
+    format_decimal_with_period(val, intl).map(|s| to_persian_digits(&s))
 }
 
 fn first_available_num_format_locale(langs: &[LanguageIdentifier]) -> Option<Locale> {

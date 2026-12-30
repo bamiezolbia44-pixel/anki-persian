@@ -21,6 +21,7 @@ pub mod error;
 pub mod findreplace;
 pub mod i18n;
 pub mod image_occlusion;
+pub(crate) mod jalali;
 pub mod import_export;
 pub mod latex;
 pub mod links;

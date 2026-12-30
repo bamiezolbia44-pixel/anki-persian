@@ -2,6 +2,21 @@
 // License: GNU AGPL, version 3 or later; http://www.gnu.org/licenses/agpl.html
 
 import * as tr from "@generated/ftl";
+import { firstLanguage } from "@generated/ftl";
+
+/** True when the interface language is Persian. */
+export function isPersianLanguage(): boolean {
+    return firstLanguage().startsWith("fa");
+}
+
+/** Convert ASCII digits to Persian digits when the UI is Persian. */
+export function toPersianDigitsIfRequired(s: string): string {
+    if (!isPersianLanguage()) {
+        return s;
+    }
+    const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+    return s.replace(/[0-9]/g, (d) => persianDigits[+d]);
+}
 
 export const SECOND = 1.0;
 export const MINUTE = 60.0 * SECOND;
@@ -194,8 +209,18 @@ export class Timestamp {
         this.date = new Date(seconds * 1000);
     }
 
-    /** YYYY-MM-DD */
+    /**
+     * Localized date. Uses the Jalali calendar with Persian digits for
+     * Persian; YYYY-MM-DD in Gregorian form otherwise.
+     */
     dateString(): string {
+        if (isPersianLanguage()) {
+            return this.date.toLocaleDateString("fa-IR-u-ca-persian", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+            });
+        }
         const year = this.date.getFullYear();
         const month = ("0" + (this.date.getMonth() + 1)).slice(-2);
         const date = ("0" + this.date.getDate()).slice(-2);
@@ -206,6 +231,6 @@ export class Timestamp {
     timeString(): string {
         const hours = ("0" + this.date.getHours()).slice(-2);
         const minutes = ("0" + this.date.getMinutes()).slice(-2);
-        return `${hours}:${minutes}`;
+        return toPersianDigitsIfRequired(`${hours}:${minutes}`);
     }
 }

@@ -17,7 +17,7 @@ import aqt.browser
 import aqt.operations
 from anki.cards import Card, CardId
 from anki.collection import Config, OpChanges, OpChangesWithCount
-from anki.lang import with_collapsed_whitespace
+from anki.lang import localize_digits, with_collapsed_whitespace
 from anki.scheduler.base import ScheduleCardsAsNew
 from anki.scheduler.v3 import (
     CardAnswer,
@@ -880,6 +880,7 @@ timerStopped = false;
         counts: list[int | str]
         idx, counts_ = self._v3.counts()
         counts = cast(list[Union[int, str]], counts_)
+        counts = [localize_digits(str(c)) for c in counts]
         counts[idx] = f"<u>{counts[idx]}</u>"
 
         return f"""

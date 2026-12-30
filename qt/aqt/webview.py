@@ -690,7 +690,14 @@ class AnkiWebView(QWebEngineView):
     def standard_css(self) -> str:
         color_hl = theme_manager.var(colors.BORDER_FOCUS)
         font_size = self.font().pointSizeF() * self.logicalDpiX() / 72
-        if is_win:
+        if is_win and anki.lang.is_rtl(anki.lang.current_lang):
+            # Persian UI: use the bundled Vazirmatn instead of Segoe UI
+            family = "Vazirmatn, sans-serif"
+            button_style = f"""
+button {{ font-family: {family}; }}
+            """
+            font = f"font-family:{family};"
+        elif is_win:
             # T: include a font for your language on Windows, eg: "Segoe UI", "MS Mincho"
             family = tr.qt_misc_segoe_ui()
             button_style = f"""
@@ -734,6 +741,25 @@ div[contenteditable="true"]:focus {{
         system_font_size_css = f"font-size: {font_size}px; --bs-body-font-size: {font_size}px; --font-size: {font_size}px;"
         zoom = self.app_zoom_factor()
 
+        # Persian: load the bundled Vazirmatn font and use it for the
+        # whole interface, including the fallback used by Windows.
+        persian_css = ""
+        if anki.lang.is_rtl(anki.lang.current_lang):
+            persian_family = "Vazirmatn, system-ui, sans-serif"
+            persian_css = f"""
+@font-face {{
+    font-family: "Vazirmatn";
+    src: url("/_anki/fonts/vazirmatn-var.woff2") format("woff2-variations");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}}
+html[dir="rtl"], html[dir="rtl"] body, html[dir="rtl"] button,
+html[dir="rtl"] input, html[dir="rtl"] select, html[dir="rtl"] textarea {{
+    font-family: {persian_family} !important;
+}}
+"""
+
         return f"""
 body {{ zoom: {zoom}; background-color: var(--canvas); }}
 html {{ {font} }}
@@ -741,6 +767,7 @@ html {{ {font} }}
 {button_style}
 :root {{ --canvas: {colors.CANVAS["light"]} }}
 :root[class*=night-mode] {{ --canvas: {colors.CANVAS["dark"]} }}
+{persian_css}
 """
 
     def stdHtml(

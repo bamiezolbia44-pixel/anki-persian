@@ -9,6 +9,7 @@ import type { GraphsResponse } from "@generated/anki/stats_pb";
 import type { GraphsResponse_Hours_Hour } from "@generated/anki/stats_pb";
 import * as tr from "@generated/ftl";
 import { localizedNumber } from "@tslib/i18n";
+import { toPersianDigitsIfRequired } from "@tslib/time";
 import {
     area,
     axisBottom,
@@ -77,7 +78,13 @@ export function renderHours(
         .range([bounds.marginLeft, bounds.width - bounds.marginRight])
         .paddingInner(0.1);
     svg.select<SVGGElement>(".x-ticks")
-        .call((selection) => selection.transition(trans).call(axisBottom(x).tickSizeOuter(0)))
+        .call((selection) =>
+            selection.transition(trans).call(
+                axisBottom(x)
+                    .tickSizeOuter(0)
+                    .tickFormat((h: any): string => toPersianDigitsIfRequired(String(h))),
+            ),
+        )
         .selectAll(".tick")
         .selectAll("text")
         .classed(oddTickClass, (d: any): boolean => d % 2 != 0)

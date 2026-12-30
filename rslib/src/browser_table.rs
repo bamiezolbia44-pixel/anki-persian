@@ -440,7 +440,7 @@ impl RowContext {
     }
 
     fn get_cell_text(&self, column: Column) -> Result<String> {
-        Ok(match column {
+        let text = match column {
             Column::Question => self.render_context.side_str(false),
             Column::Answer => self.render_context.side_str(true),
             Column::Deck => self.deck_str(),
@@ -453,7 +453,7 @@ impl RowContext {
             Column::Cards => self.cards_str()?,
             Column::NoteCreation => self.note_creation_str(),
             Column::SortField => self.note_field_str(),
-            Column::NoteMod => self.note.mtime.date_and_time_string(),
+            Column::NoteMod => self.note.mtime.localized_date_and_time_string(),
             Column::OriginalPosition => self.card_original_position(),
             Column::Tags => self.note.tags.join(" "),
             Column::Notetype => self.notetype.name.to_owned(),
@@ -461,7 +461,25 @@ impl RowContext {
             Column::Difficulty => self.fsrs_difficulty_str(),
             Column::Retrievability => self.fsrs_retrievability_str(),
             Column::Custom => "".to_string(),
-        })
+        };
+        // Persian interface: render numeric columns with Persian digits
+        if anki_i18n::lang_is_persian() && matches!(
+            column,
+            Column::Due
+                | Column::Ease
+                | Column::Interval
+                | Column::Lapses
+                | Column::Reps
+                | Column::Cards
+                | Column::OriginalPosition
+                | Column::Stability
+                | Column::Difficulty
+                | Column::Retrievability
+        ) {
+            Ok(crate::jalali::to_persian_digits(&text))
+        } else {
+            Ok(text)
+        }
     }
 
     fn card_original_position(&self) -> String {
@@ -478,7 +496,7 @@ impl RowContext {
     fn note_creation_str(&self) -> String {
         TimestampMillis(self.note.id.into())
             .as_secs()
-            .date_and_time_string()
+            .localized_date_and_time_string()
     }
 
     fn note_field_str(&self) -> String {
@@ -525,7 +543,7 @@ impl RowContext {
         } else if self.cards[0].is_new_type_or_queue() {
             self.tr.statistics_due_for_new_card(self.cards[0].due)
         } else if let Some(time) = self.cards[0].due_time(&self.timing) {
-            time.date_string().into()
+            time.localized_date_string().into()
         } else {
             return "".into();
         };
@@ -575,7 +593,7 @@ impl RowContext {
             .filter(|c| !(c.is_filtered_deck() || c.is_new_type_or_queue() || c.is_undue_queue()))
             .filter_map(|c| c.due_time(&self.timing))
             .min()
-            .map(|time| time.date_string())
+            .map(|time| time.localized_date_string())
             .unwrap_or_else(|| "".into())
     }
 
@@ -616,7 +634,7 @@ impl RowContext {
             .map(|c| c.mtime)
             .max()
             .expect("cards missing from RowContext")
-            .date_and_time_string()
+            .localized_date_and_time_string()
     }
 
     fn deck_str(&self) -> String {

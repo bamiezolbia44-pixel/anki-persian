@@ -57,6 +57,44 @@ impl TimestampSecs {
             .unwrap_or_else(|_err| "invalid date".to_string())
     }
 
+    /// Date string adapted to the current interface language: for
+    /// Persian, the Jalali calendar is used with Persian digits.
+    pub(crate) fn localized_date_string(self) -> String {
+        if anki_i18n::lang_is_persian() {
+            self.local_datetime()
+                .and_then(|dt| {
+                    Ok(crate::jalali::gregorian_to_jalali(
+                        dt.year() as i64,
+                        dt.month(),
+                        dt.day(),
+                    )
+                    .map(|j| {
+                        crate::jalali::to_persian_digits(&format!(
+                            "{:04}/{:02}/{:02}",
+                            j.year, j.month, j.day
+                        ))
+                    })
+                    .unwrap_or_else(|| dt.format("%Y-%m-%d").to_string()))
+                })
+                .unwrap_or_else(|_err| "invalid date".to_string())
+        } else {
+            self.date_string()
+        }
+    }
+
+    /// Like [Self::localized_date_string], for date-and-time cells.
+    pub(crate) fn localized_date_and_time_string(self) -> String {
+        if anki_i18n::lang_is_persian() {
+            let time = self
+                .local_datetime()
+                .map(|dt| crate::jalali::to_persian_digits(&dt.format("%H:%M").to_string()))
+                .unwrap_or_else(|_err| "invalid date".to_string());
+            format!("{} @ {}", self.localized_date_string(), time)
+        } else {
+            self.date_and_time_string()
+        }
+    }
+
     pub(crate) fn date_and_time_string(self) -> String {
         format!("{} @ {}", self.date_string(), self.time_string())
     }

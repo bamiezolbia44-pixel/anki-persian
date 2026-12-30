@@ -47,6 +47,10 @@ export function localizedDate(
     date: Date,
     options?: Intl.DateTimeFormatOptions,
 ): string {
+    // Persian interfaces use the Jalali calendar
+    if (usesArabicScript() && firstLanguage().startsWith("fa")) {
+        return date.toLocaleDateString("fa-IR-u-ca-persian", options);
+    }
     return date.toLocaleDateString(langs, options);
 }
 

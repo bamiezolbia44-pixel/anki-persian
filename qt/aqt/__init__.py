@@ -244,6 +244,35 @@ dialogs = DialogManager()
 # being immediately deallocated.
 _qtrans: QTranslator | None = None
 
+# A reference to the application font needs to be held to prevent it from
+# being deallocated.
+_persian_app_font: QFont | None = None
+
+
+def _apply_persian_font(app: QApplication) -> None:
+    """Register the bundled Vazirmatn font and apply it to the whole app,
+    so menus, dialogs and webviews use a native Persian typeface."""
+    global _persian_app_font
+    from aqt.utils import aqt_data_folder
+
+    fonts_dir = os.path.join(aqt_data_folder(), "web", "fonts")
+    try:
+        for fname in (
+            "Vazirmatn-Regular.ttf",
+            "Vazirmatn-Medium.ttf",
+            "Vazirmatn-SemiBold.ttf",
+            "Vazirmatn-Bold.ttf",
+        ):
+            QFontDatabase.addApplicationFont(os.path.join(fonts_dir, fname))
+    except Exception:
+        # missing font files must not prevent Anki from starting
+        print("failed to load Persian fonts")
+        return
+    _persian_app_font = QFont("Vazirmatn")
+    # slightly larger default size: Persian text reads better at 10pt
+    _persian_app_font.setPointSize(10)
+    app.setFont(_persian_app_font)
+
 
 def setupLangAndBackend(
     pm: ProfileManager,
@@ -286,6 +315,11 @@ def setupLangAndBackend(
         app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
     else:
         app.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+
+    # Persian interface: use the bundled Vazirmatn font for the whole app
+    # (Qt widgets and the default font inherited by webviews).
+    if lang.startswith("fa"):
+        _apply_persian_font(app)
 
     # so the webview and native controls localize to Anki's language, not the OS
     QLocale.setDefault(QLocale(lang))

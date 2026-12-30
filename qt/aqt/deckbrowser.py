@@ -8,6 +8,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
+import anki.lang
 import aqt
 import aqt.operations
 from anki.collection import Collection, OpChanges
@@ -279,7 +280,7 @@ class DeckBrowser:
         def nonzeroColour(cnt: int, klass: str) -> str:
             if not cnt:
                 klass = "zero-count"
-            return f'<span class="{klass}">{cnt}</span>'
+            return f'<span class="{klass}">{anki.lang.localize_digits(str(cnt))}</span>'
 
         review = nonzeroColour(node.review_count, "review-count")
         learn = nonzeroColour(node.learn_count, "learn-count")

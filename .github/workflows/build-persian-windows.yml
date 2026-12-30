@@ -1,0 +1,44 @@
+name: Build Windows Installer
+
+# Builds a Windows x64 MSI installer of the Persian Anki fork.
+# Runs automatically on pushes to main, or manually via
+#   Actions → Build Windows Installer → Run workflow
+#
+# The finished installer can be downloaded from the run's
+# "Artifacts" section once the job completes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Setup build environment
+        uses: ./.github/actions/setup-anki
+
+      - name: Build app
+        run: tools\ninja installer:build
+
+      - name: Package installer
+        run: out\pyenv\scripts\python.exe qt\tools\build_installer.py --version (Get-Content .version) package
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-installer-windows
+          path: out/installer/logs/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anki-windows-installer
+          path: out/installer/dist/
