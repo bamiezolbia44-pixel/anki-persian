@@ -30,7 +30,10 @@ jobs:
         run: tools\ninja installer:build
 
       - name: Package installer
-        run: out\pyenv\scripts\python.exe qt\tools\build_installer.py --version (Get-Content .version) package
+        shell: pwsh
+        run: |
+          $version = (Get-Content .version).Trim()
+          out\pyenv\scripts\python.exe qt\tools\build_installer.py --version $version package
 
       - uses: actions/upload-artifact@v4
         if: always()
