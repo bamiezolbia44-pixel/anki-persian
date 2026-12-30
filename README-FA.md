@@ -54,7 +54,7 @@
 
 ### بیلد محلی (ویندوز)
 ```powershell
-git clone --recurse-submodules https://github.com/<شما>/anki.git
+git clone https://github.com/<شما>/anki.git
 cd anki
 tools\ninja installer:build
 out\pyenv\scripts\python.exe qt\tools\build_installer.py --version 26.11 package
@@ -63,7 +63,8 @@ out\pyenv\scripts\python.exe qt\tools\build_installer.py --version 26.11 package
 
 ### حالت توسعه (لینوکس/مک)
 ```bash
-git clone --recurse-submodules <repo>
+# مخزن کاملاً self-contained است و ساب‌ماژول ندارد
+git clone <repo>
 cd anki
 just run          # اجرای مستقیم
 just check        # lint + test
@@ -95,6 +96,9 @@ just test-rust    # تست‌های Rust
 - ✅ `svelte-check` بدون خطا (۱۳۸۴ فایل)
 - ✅ `mypy` و `ruff` پاس می‌شوند
 - ✅ رابط کاربری با اجرای واقعی برنامه در Xvfb و اسکرین‌شات بررسی شد
+
+## نکته مهم برای گیت‌هاب
+مخزن کاملاً **self-contained** است: همه‌ی ساب‌ماژول‌ها (ترجمه‌ها و قالب‌های نصاب) داخل مخزن ادغام شده‌اند، بنابراین یک `git push` ساده برای بیلد گیت‌هاب اکشنز کافی است.
 
 ## نگهداری (به‌روزرسانی با انکی اصلی)
 ```bash
