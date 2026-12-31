@@ -1,0 +1,143 @@
+/* Copyright: Anki Software, LLC and contributors
+ * License: GNU AGPL, version 3 or later; http://www.gnu.org/licenses/agpl.html
+ *
+ * Glass (frosted) theme
+ * ━━━━━━━━━━━━━━━━━━━━━
+ * Enabled from Preferences → Glass mode, which adds the `glass` class
+ * to the body of every webview. Surfaces become translucent and pick up
+ * a soft blur, while the page background gains a gentle colour wash.
+ * Works on top of both the light and dark palettes.
+ */
+
+// Light glass: bright frosted panes over a pastel wash
+body.glass {
+    --glass-wash-1: rgba(99, 102, 241, 0.16);
+    --glass-wash-2: rgba(14, 165, 233, 0.13);
+    --glass-wash-3: rgba(236, 72, 153, 0.07);
+
+    --canvas-elevated: rgba(255, 255, 255, 0.58);
+    --canvas-inset: rgba(255, 255, 255, 0.42);
+    --canvas-overlay: rgba(255, 255, 255, 0.72);
+    --canvas-code: rgba(255, 255, 255, 0.5);
+    --canvas-glass: rgba(255, 255, 255, 0.5);
+
+    --border: rgba(94, 108, 132, 0.32);
+    --border-subtle: rgba(94, 108, 132, 0.2);
+    --border-strong: rgba(94, 108, 132, 0.48);
+
+    --button-bg: rgba(255, 255, 255, 0.5);
+    --button-gradient-start: rgba(255, 255, 255, 0.66);
+    --button-gradient-end: rgba(255, 255, 255, 0.44);
+
+    --shadow: rgba(23, 32, 54, 0.26);
+    --shadow-subtle: rgba(23, 32, 54, 0.16);
+    --shadow-inset: rgba(23, 32, 54, 0.22);
+
+    --highlight-bg: rgba(99, 102, 241, 0.24);
+    --selected-bg: rgba(99, 102, 241, 0.2);
+
+    background:
+        radial-gradient(1100px 520px at 14% -8%, var(--glass-wash-1), transparent 62%),
+        radial-gradient(950px 500px at 106% 108%, var(--glass-wash-2), transparent 58%),
+        radial-gradient(700px 420px at 55% 45%, var(--glass-wash-3), transparent 65%),
+        linear-gradient(168deg, #f5f8fd 0%, #e9eef8 55%, #e2e9f4 100%);
+    background-attachment: fixed;
+}
+
+// Dark glass: smoked panes over a deep night wash
+body.glass.nightMode,
+body.glass.night_mode {
+    --glass-wash-1: rgba(99, 102, 241, 0.22);
+    --glass-wash-2: rgba(45, 212, 191, 0.12);
+    --glass-wash-3: rgba(168, 85, 247, 0.12);
+
+    --canvas-elevated: rgba(30, 36, 48, 0.55);
+    --canvas-inset: rgba(20, 24, 33, 0.5);
+    --canvas-overlay: rgba(34, 40, 53, 0.72);
+    --canvas-code: rgba(18, 22, 30, 0.6);
+    --canvas-glass: rgba(30, 36, 48, 0.45);
+
+    --border: rgba(255, 255, 255, 0.12);
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.22);
+
+    --button-bg: rgba(255, 255, 255, 0.09);
+    --button-gradient-start: rgba(255, 255, 255, 0.13);
+    --button-gradient-end: rgba(255, 255, 255, 0.07);
+
+    --shadow: rgba(2, 4, 10, 0.5);
+    --shadow-subtle: rgba(2, 4, 10, 0.36);
+    --shadow-inset: rgba(2, 4, 10, 0.42);
+
+    --highlight-bg: rgba(99, 102, 241, 0.32);
+    --selected-bg: rgba(99, 102, 241, 0.26);
+
+    background:
+        radial-gradient(1100px 520px at 14% -8%, var(--glass-wash-1), transparent 62%),
+        radial-gradient(950px 500px at 106% 108%, var(--glass-wash-2), transparent 58%),
+        radial-gradient(700px 420px at 55% 45%, var(--glass-wash-3), transparent 65%),
+        linear-gradient(168deg, #171a23 0%, #12141c 55%, #0e1017 100%);
+    background-attachment: fixed;
+}
+
+// Frosted surfaces: pick up the colour wash through a blur.
+body.glass {
+    // card-style containers used across the svelte pages (TitledContainer)
+    .container:is(.light, .dark) {
+        backdrop-filter: blur(18px) saturate(150%);
+        -webkit-backdrop-filter: blur(18px) saturate(150%);
+    }
+
+    // deck list table on the legacy deck browser
+    &.fancy table {
+        backdrop-filter: blur(18px) saturate(150%);
+        -webkit-backdrop-filter: blur(18px) saturate(150%);
+    }
+
+    // floating layers
+    .modal-content,
+    .popover {
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+    }
+
+    // controls: a hint of frost on buttons and inputs
+    button {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+
+    input,
+    textarea,
+    select {
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+    }
+
+    // the legacy deck browser rows sit directly on the page; give the
+    // hovering highlight a softer look so the wash shows through
+    tr:hover:not(.top-level-drag-row) td,
+    .current td {
+        background: rgba(255, 255, 255, 0.35);
+    }
+
+    &.nightMode tr:hover:not(.top-level-drag-row) td,
+    &.nightMode .current td,
+    &.night_mode tr:hover:not(.top-level-drag-row) td,
+    &.night_mode .current td {
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    // a brighter top edge on cards, like light catching glass
+    .container:is(.light, .dark),
+    &.fancy table {
+        border-top-color: rgba(255, 255, 255, 0.45);
+    }
+
+    &.nightMode .container:is(.light, .dark),
+    &.night_mode .container:is(.light, .dark),
+    &.nightMode.fancy table,
+    &.night_mode.fancy table {
+        border-top-color: rgba(255, 255, 255, 0.14);
+    }
+}

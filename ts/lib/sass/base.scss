@@ -1,6 +1,7 @@
 @use "vars" as *;
 @use "root-vars";
 @use "button-mixins" as button;
+@use "glass";
 @use "./scrollbar";
 
 $body-color: palette(darkgray, 9);

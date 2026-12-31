@@ -553,6 +553,13 @@ create table if not exists profiles
         self.meta["minimalist_mode"] = on
         gui_hooks.body_classes_need_update()
 
+    def glass_mode(self) -> bool:
+        return self.meta.get("glass_mode", False)
+
+    def set_glass_mode(self, on: bool) -> None:
+        self.meta["glass_mode"] = on
+        gui_hooks.body_classes_need_update()
+
     def spacebar_rates_card(self) -> bool:
         return self.meta.get("spacebar_rates_card", True)
 

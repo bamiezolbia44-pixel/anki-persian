@@ -5,6 +5,7 @@
 @use "../../../../../ts/lib/sass/vars" as *;
 @use "../../../../../ts/lib/sass/elevation" as *;
 @use "../../../../../ts/lib/sass/button-mixins" as button;
+@use "../../../../../ts/lib/sass/glass";
 
 .header {
     display: grid;

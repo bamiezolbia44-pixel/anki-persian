@@ -4,6 +4,7 @@
 @use "../../../../../ts/lib/sass/root-vars";
 @use "../../../../../ts/lib/sass/vars" as *;
 @use "../../../../../ts/lib/sass/card-counts";
+@use "../../../../../ts/lib/sass/glass";
 
 :root {
     --focus-color: #{palette-of(border-focus)};
