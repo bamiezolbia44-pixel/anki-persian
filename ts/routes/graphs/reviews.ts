@@ -7,7 +7,7 @@
 
 import type { GraphsResponse } from "@generated/anki/stats_pb";
 import * as tr from "@generated/ftl";
-import { localizedDate, localizedNumber } from "@tslib/i18n";
+import { localizedNumber } from "@tslib/i18n";
 import { dayLabel, timeSpan, TimespanUnit } from "@tslib/time";
 import type { Bin, ScaleSequential } from "d3";
 import {
@@ -152,10 +152,7 @@ export function renderReviews(
                 axisBottom(x)
                     .ticks(7)
                     .tickSizeOuter(0)
-                    .tickFormat(
-                        ((d: Date) =>
-                            localizedDate(d, { day: "numeric", month: "short" })) as any,
-                    ),
+                    .tickFormat(((d: number): string => localizedNumber(d)) as any),
             ),
         )
         .attr("direction", "ltr");
